@@ -1,0 +1,186 @@
+DATA 1. Scoping
+A1.
+Java is lexically scoped. If it was dynamically scoped it would have printed out 4 because it would have taken x from its caller.
+
+A2.
+Shadowing happens on line 14 and line 18. In these two scenarios, x is already defined as one as a member variable. However they are allowed to be declared and instead within their scoped block out that member variable.
+
+A.3
+line 1: the scope is within the Main class. The lifetime is across all calls to the main class
+The lifetime of the variable is the same as the value since there are no functions that change it.
+
+DATA 2. Ownership
+A.1
+The problem is that although s is mutable, it is passed to a function so it no longer owns its value. When the second function tries to use s an error occurs because s no longer owns a value. One solution is to pass s as a borrowed variable. Another solution is to create an immutable reference variable that we can pass into the function.
+
+A.2
+The problem is that s cannot be used until r is no longer valid. This is true for all cases in which a mutable reference is created.
+
+A.3
+The issue, once again, is that an object which has a mutable reference cannot be modified until that reference is no longer valid. One way of fixing the problem is to instead of iterate through the objects, just iterate through the length and use indexing to check the values. That way there is no mutable reference that exists and the vector can be modified.
+
+A.4
+Let's say that more than one variable can access the same object, this can lead to multiple attempts to free or an attempt to use data after being freed which violates memory safety. Without the second rule, an immutable reference might try to read a variable at the same time that a mutable variable might try to change it. This causes undefined behavior which is not good.
+
+B.1
+C++ most likely added unique pointers to help with memory management. With only one variable allowed access at a time it is easy to determine exactly where memory is.
+
+B.2
+void createAndShowNumber(int val) {
+    std::unique_pointer<int> numPtr = std::make_unique<int>();  
+    *numPtr = val * 10;
+    if (val == 0) {
+        std::cout << "Error: Zero is not a valid input.\n";
+        return;
+    }
+    std::cout << "Calculated value: " << *numPtr << std::endl;
+    delete numPtr; 
+}
+
+B.3a
+The necessity of a smart pointer becomes useful when a reference has many pointers and it is not as simple to determine where the last reference will be used.
+
+B.3b
+void buggySquares(std::size_t n) {
+    std::vector<std::shared_pointer<int>> v1, v2;
+    for (std::size_t i = 0; i < n; ++i) {
+        std::shared_pointer<int> p = std::make_shared<int>(1000*i);
+        if (std::rand() % 2)
+            v1.push_back(p);  
+        if (std::rand() % 2)
+            v2.push_back(p);    
+    }
+    for (int* p : v1)
+        std::cout << *p << ' ';
+    std::cout << '\n';
+    for (int* p : v2)
+        std::cout << *p << ' '; 
+    std::cout << '\n';
+    for (int* p : v1) 
+        delete p;
+    for (int* p : v2) 
+        delete p;
+}void buggySquares(std::size_t n) {
+    std::vector<std::shared_pointer<int>> v1, v2;
+    for (std::size_t i = 0; i < n; ++i) {
+        std::shared_pointer<int> p = std::make_shared<int>(1000*i);
+        if (std::rand() % 2)
+            v1.push_back(p);  
+        if (std::rand() % 2)
+            v2.push_back(p);    
+    }
+    for (int* p : v1)
+        std::cout << *p << ' ';
+    std::cout << '\n';
+    for (int* p : v2)
+        std::cout << *p << ' '; 
+    std::cout << '\n';
+    for (int* p : v1) 
+        delete p;
+    for (int* p : v2) 
+        delete p;
+}
+
+B.4
+A weak pointer would be useful if two shared pointers wanted to point at each other. In this case there would be a deadlock because they would rely on each other to free up before they do. A weak pointer allows this chain to break and prevents this from happening.
+
+DATA 3. Garbage collection
+A.1
+Mark and sweep will not be very efficient. A lot of data is being allocated so there is going to be long halts and stops that attempt to clean up all the data. Reference counting is perfect for this situation. There are no cyclic references which are the main downfall of reference counting. Data will be deallocated at continuously increasing efficiency.
+
+A.2
+Mark and copy will not run efficiently. As the pool gets larger and larger, it will need a longer block of contiguous memory. 
+
+
+DATA 1. Scoping
+A1.
+Java is lexically scoped. If it was dynamically scoped it would have printed out 4 because it would have taken x from its caller.
+
+A2.
+Shadowing happens on line 14 and line 18. In these two scenarios, x is already defined as one as a member variable. However they are allowed to be declared and instead within their scoped block out that member variable.
+
+A.3
+line 1: the scope is within the Main class. The lifetime is across all calls to the main class
+The lifetime of the variable is the same as the value since there are no functions that change it.
+
+DATA 2. Ownership
+A.1
+The problem is that although s is mutable, it is passed to a function so it no longer owns its value. When the second function tries to use s an error occurs because s no longer owns a value. One solution is to pass s as a borrowed variable. Another solution is to create an immutable reference variable that we can pass into the function.
+
+A.2
+The problem is that s cannot be used until r is no longer valid. This is true for all cases in which a mutable reference is created.
+
+A.3
+The issue, once again, is that an object which has a mutable reference cannot be modified until that reference is no longer valid. One way of fixing the problem is to instead of iterate through the objects, just iterate through the length and use indexing to check the values. That way there is no mutable reference that exists and the vector can be modified.
+
+A.4
+Let's say that more than one variable can access the same object, this can lead to multiple attempts to free or an attempt to use data after being freed which violates memory safety. Without the second rule, an immutable reference might try to read a variable at the same time that a mutable variable might try to change it. This causes undefined behavior which is not good.
+
+B.1
+C++ most likely added unique pointers to help with memory management. With only one variable allowed access at a time it is easy to determine exactly where memory is.
+
+B.2
+void createAndShowNumber(int val) {
+    std::unique_pointer<int> numPtr = std::make_unique<int>();  
+    *numPtr = val * 10;
+    if (val == 0) {
+        std::cout << "Error: Zero is not a valid input.\n";
+        return;
+    }
+    std::cout << "Calculated value: " << *numPtr << std::endl;
+    delete numPtr; 
+}
+
+B.3a
+The necessity of a smart pointer becomes useful when a reference has many pointers and it is not as simple to determine where the last reference will be used.
+
+B.3b
+void buggySquares(std::size_t n) {
+    std::vector<std::shared_pointer<int>> v1, v2;
+    for (std::size_t i = 0; i < n; ++i) {
+        std::shared_pointer<int> p = std::make_shared<int>(1000*i);
+        if (std::rand() % 2)
+            v1.push_back(p);  
+        if (std::rand() % 2)
+            v2.push_back(p);    
+    }
+    for (int* p : v1)
+        std::cout << *p << ' ';
+    std::cout << '\n';
+    for (int* p : v2)
+        std::cout << *p << ' '; 
+    std::cout << '\n';
+    for (int* p : v1) 
+        delete p;
+    for (int* p : v2) 
+        delete p;
+}void buggySquares(std::size_t n) {
+    std::vector<std::shared_pointer<int>> v1, v2;
+    for (std::size_t i = 0; i < n; ++i) {
+        std::shared_pointer<int> p = std::make_shared<int>(1000*i);
+        if (std::rand() % 2)
+            v1.push_back(p);  
+        if (std::rand() % 2)
+            v2.push_back(p);    
+    }
+    for (int* p : v1)
+        std::cout << *p << ' ';
+    std::cout << '\n';
+    for (int* p : v2)
+        std::cout << *p << ' '; 
+    std::cout << '\n';
+    for (int* p : v1) 
+        delete p;
+    for (int* p : v2) 
+        delete p;
+}
+
+B.4
+A weak pointer would be useful if two shared pointers wanted to point at each other. In this case there would be a deadlock because they would rely on each other to free up before they do. A weak pointer allows this chain to break and prevents this from happening.
+
+DATA 3. Garbage collection
+A.1
+Mark and sweep will not be very efficient. A lot of data is being allocated so there is going to be long halts and stops that attempt to clean up all the data. Reference counting is perfect for this situation. There are no cyclic references which are the main downfall of reference counting. Data will be deallocated at continuously increasing efficiency.
+
+A.2
+Mark and copy will not run efficiently. As the pool gets larger and larger, it will need a longer block of contiguous memory. 
